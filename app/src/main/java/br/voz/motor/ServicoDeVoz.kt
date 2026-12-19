@@ -30,7 +30,9 @@ class ServicoDeVoz : TextToSpeechService() {
         onIsLanguageAvailable(lang, country, variant)
 
     override fun onGetVoices(): List<Voice> = Config.vozes.map { (id, _) ->
-        Voice(id, Locale("pt", "BR"), Voice.QUALITY_VERY_HIGH, Voice.LATENCY_NORMAL, true, emptySet())
+        // A Dora roda no aparelho e não precisa de rede; as da Azure, sim.
+        val precisaRede = id != Config.VOZ_DORA
+        Voice(id, Locale("pt", "BR"), Voice.QUALITY_VERY_HIGH, Voice.LATENCY_NORMAL, precisaRede, emptySet())
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String?, country: String?, variant: String?): String? =
@@ -53,11 +55,29 @@ class ServicoDeVoz : TextToSpeechService() {
         val texto = request.charSequenceText?.toString().orEmpty()
         if (texto.isBlank()) { callback.done(); return }
 
+        val vozPedida = request.voiceName?.takeIf { v -> Config.vozes.any { it.first == v } }
+            ?: Config.voz(this)
         val chave = Config.chave(this)
-        if (chave.isBlank()) { callback.error(); return } // falta configurar a chave
 
-        val voz = request.voiceName?.takeIf { v -> Config.vozes.any { it.first == v } } ?: Config.voz(this)
-        val provedor: ProvedorDeVoz = ProvedorAzure(chave, Config.regiao(this))
+        // Escolhe a fonte antes de abrir o canal de áudio. Se a Dora foi a
+        // escolhida mas o modelo ainda não foi baixado (ou falhou ao carregar)
+        // e existe chave da Azure, fala com a Francisca em vez de ficar mudo.
+        var voz = vozPedida
+        var provedor: ProvedorDeVoz
+        if (vozPedida == Config.VOZ_DORA) {
+            val dora = ProvedorKokoro(this)
+            provedor = try {
+                dora.preparar()
+                dora
+            } catch (e: Exception) {
+                if (chave.isBlank()) { callback.error(); return }
+                voz = "pt-BR-FranciscaNeural"
+                ProvedorAzure(chave, Config.regiao(this))
+            }
+        } else {
+            if (chave.isBlank()) { callback.error(); return } // falta configurar a chave
+            provedor = ProvedorAzure(chave, Config.regiao(this))
+        }
         provedorAtual = provedor
 
         if (callback.start(provedor.taxaAmostragem, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) {
