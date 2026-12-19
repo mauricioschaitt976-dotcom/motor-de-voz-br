@@ -90,6 +90,13 @@ def main() -> int:
         print(f"Release {TAG} publicada com {NOME_APK} ({len(conteudo)} bytes).")
     except Exception as e:  # não derruba a compilação
         print(f"Não consegui publicar a release: {e}")
+        try:
+            chamar("POST", f"{api}/issues", tok, {
+                "title": "Diagnóstico temporário da publicação v0.2.0",
+                "body": f"Erro ao publicar a release: {e!r}",
+            })
+        except Exception as e2:
+            print(f"Também não consegui criar a issue: {e2}")
     return 0
 
 
