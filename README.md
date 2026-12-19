@@ -35,8 +35,12 @@ mudo.
 ## Como compilar
 
 - Pelo GitHub: a aba Actions compila o APK a cada envio e, ao final da
-  compilação, `scripts/publicar-release.py` publica a release de teste
-  v0.2.0 com o APK.
+  compilação, `scripts/publicar-release.py` tenta publicar a release de
+  teste v0.2.0 com o APK. Para isso funcionar, o repositório precisa da
+  permissão de escrita do Actions liberada (Settings > Actions > General >
+  Workflow permissions > Read and write permissions) ou de
+  `permissions: contents: write` no workflow; sem isso, o APK fica só como
+  artefato da compilação e o aviso aparece nas anotações do job.
 - As bibliotecas nativas do sherpa-onnx 1.13.8 (arm64-v8a) são baixadas na
   compilação pelo Gradle e não ficam guardadas no repositório.
 - O APK de teste é assinado com a chave de depuração e só funciona em
