@@ -60,7 +60,3 @@ val baixarSherpa by tasks.registering {
     }
 }
 
-tasks.named("preBuild") { dependsOn(baixarSherpa) }
-tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
-    dependsOn(baixarSherpa)
-}
