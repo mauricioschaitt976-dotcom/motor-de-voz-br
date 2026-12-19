@@ -70,7 +70,7 @@ tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
 
 // No GitHub Actions, depois de compilar, publica a release de teste com o APK.
 // Fora do CI (ou se a publicação falhar), a compilação continua normalmente.
-tasks.named("assembleDebug").configure {
+tasks.matching { it.name == "assembleDebug" }.configureEach {
     doLast {
         if (System.getenv("CI") == "true") {
             try {
