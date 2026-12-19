@@ -88,15 +88,11 @@ def main() -> int:
             dados=conteudo, tipo="application/vnd.android.package-archive",
         )
         print(f"Release {TAG} publicada com {NOME_APK} ({len(conteudo)} bytes).")
+    except urllib.error.HTTPError as e:  # não derruba a compilação
+        corpo = e.read().decode(errors="replace")[:500]
+        print(f"Não consegui publicar a release: HTTP {e.code} em {e.url}: {corpo}")
     except Exception as e:  # não derruba a compilação
-        print(f"Não consegui publicar a release: {e}")
-        try:
-            chamar("POST", f"{api}/issues", tok, {
-                "title": "Diagnóstico temporário da publicação v0.2.0",
-                "body": f"Erro ao publicar a release: {e!r}",
-            })
-        except Exception as e2:
-            print(f"Também não consegui criar a issue: {e2}")
+        print(f"Não consegui publicar a release: {e!r}")
     return 0
 
 
