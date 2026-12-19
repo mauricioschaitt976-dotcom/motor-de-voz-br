@@ -50,7 +50,7 @@ class ProvedorKokoro(private val contexto: Context) : ProvedorDeVoz {
         synchronized(MotorKokoro) {
         motor.generateWithCallback(
             text = normalizar(texto),
-            sid = 0, // o pacote baixado contém só a Dora (pf_dora)
+            sid = 42, // pf_dora, a Dora, no pacote oficial de vozes do Kokoro
             speed = velocidadeMotor,
         ) { amostras ->
             if (cancelado) {
