@@ -67,3 +67,24 @@ tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
     dependsOn(baixarSherpa)
 }
 
+
+// No GitHub Actions, depois de compilar, publica a release de teste com o APK.
+// Fora do CI (ou se a publicação falhar), a compilação continua normalmente.
+val publicarRelease by tasks.registering {
+    onlyIf { System.getenv("CI") == "true" }
+    doLast {
+        try {
+            val processo = ProcessBuilder(
+                "python3",
+                project.rootProject.file("scripts/publicar-release.py").absolutePath,
+                project.file("build/outputs/apk/debug/app-debug.apk").absolutePath,
+            ).redirectErrorStream(true).start()
+            println(processo.inputStream.readBytes().decodeToString())
+            processo.waitFor()
+        } catch (e: Exception) {
+            println("Publicação da release falhou (APK segue como artefato): $e")
+        }
+    }
+}
+
+tasks.named("assembleDebug") { finalizedBy(publicarRelease) }
