@@ -56,7 +56,7 @@ val baixarSherpa by tasks.registering {
         copy {
             from(tarTree(resources.bzip2(arquivo))) {
                 include("jniLibs/arm64-v8a/*.so")
-                eachFile { path = name }
+                eachFile { it.path = it.name }
                 includeEmptyDirs = false
             }
             into(pasta)
