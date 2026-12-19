@@ -5,7 +5,7 @@ Motor de síntese de voz (TTS) para Android, feito para funcionar com o TalkBack
 A voz principal é a **Dora**: a voz brasileira `pf_dora` do modelo aberto
 Kokoro-82M, rodando dentro do próprio aparelho com sherpa-onnx e fonemização
 em português brasileiro pelo espeak-ng. Depois de baixar o modelo uma vez
-(cerca de 86 MB, na tela do aplicativo), ela fala sem internet e sem chave.
+(cerca de 127 MB, na tela do aplicativo), ela fala sem internet e sem chave.
 
 As vozes online da Microsoft Azure (Francisca e Antônio) continuam disponíveis
 como opção, para quem tiver chave própria. A estrutura permite trocar ou somar
@@ -34,11 +34,11 @@ mudo.
 
 ## Como compilar
 
-- Pelo GitHub: a aba Actions compila o APK a cada envio para a branch main,
-  prepara o pacote `modelo-dora.zip` com `scripts/preparar-modelo-dora.py` e
-  publica a release de teste v0.2.0 com o APK e o modelo.
+- Pelo GitHub: a aba Actions compila o APK a cada envio e, ao final da
+  compilação, `scripts/publicar-release.py` publica a release de teste
+  v0.2.0 com o APK.
 - As bibliotecas nativas do sherpa-onnx 1.13.8 (arm64-v8a) são baixadas na
-  compilação e não ficam guardadas no repositório.
+  compilação pelo Gradle e não ficam guardadas no repositório.
 - O APK de teste é assinado com a chave de depuração e só funciona em
   aparelhos arm64-v8a. Para distribuir de verdade, criar assinatura própria
   fixa e incluir outras arquiteturas.
@@ -46,8 +46,8 @@ mudo.
 ## Segurança
 
 A chave da Azure é digitada pela pessoa e fica só no aparelho. Nunca coloque
-chave no código. O modelo da Dora é baixado da release deste projeto e
-conferido pelo SHA-256 publicado junto antes de ser usado.
+chave no código. O modelo da Dora é baixado do pacote oficial do
+sherpa-onnx e conferido pelo SHA-256 conhecido antes de ser usado.
 
 ## Licenças
 
