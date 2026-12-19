@@ -40,6 +40,13 @@ def token() -> str:
     return ""
 
 
+def avisar(mensagem: str) -> None:
+    print(mensagem)
+    # Aviso visível nas anotações públicas da compilação, para diagnóstico.
+    escapada = mensagem.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::notice title=Publicação da release v0.2.0::{escapada}")
+
+
 def chamar(metodo: str, url: str, tok: str, dados=None, tipo="application/json"):
     corpo = None
     if dados is not None:
@@ -58,7 +65,7 @@ def main() -> int:
     apk = sys.argv[1]
     tok = token()
     if not tok:
-        print("Sem token do CI; release não publicada.")
+        avisar("Sem token do CI; release não publicada.")
         return 0
     api = f"https://api.github.com/repos/{REPO}"
     try:
@@ -87,12 +94,12 @@ def main() -> int:
             "POST", f"{upload_url}?name={NOME_APK}", tok,
             dados=conteudo, tipo="application/vnd.android.package-archive",
         )
-        print(f"Release {TAG} publicada com {NOME_APK} ({len(conteudo)} bytes).")
+        avisar(f"Release {TAG} publicada com {NOME_APK} ({len(conteudo)} bytes).")
     except urllib.error.HTTPError as e:  # não derruba a compilação
         corpo = e.read().decode(errors="replace")[:500]
-        print(f"Não consegui publicar a release: HTTP {e.code} em {e.url}: {corpo}")
+        avisar(f"Não consegui publicar a release: HTTP {e.code} em {e.url}: {corpo}")
     except Exception as e:  # não derruba a compilação
-        print(f"Não consegui publicar a release: {e!r}")
+        avisar(f"Não consegui publicar a release: {e!r}")
     return 0
 
 
