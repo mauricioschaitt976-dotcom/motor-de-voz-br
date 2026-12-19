@@ -31,7 +31,7 @@ def token() -> str:
             ["git", "config", "--get-regexp", r"http\..*\.extraheader"],
             capture_output=True, text=True, timeout=10,
         ).stdout
-        m = re.search(r"Authorization: Basic (\S+)", saida)
+        m = re.search(r"Authorization: Basic (\S+)", saida, re.IGNORECASE)
         if m:
             decodificado = base64.b64decode(m.group(1)).decode()
             return decodificado.split(":", 1)[-1]
