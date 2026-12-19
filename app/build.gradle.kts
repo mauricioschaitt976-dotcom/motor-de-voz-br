@@ -88,4 +88,4 @@ val publicarRelease by tasks.registering {
 }
 
 
-tasks.named("assembleDebug") { finalizedBy(publicarRelease) }
+tasks.named("assembleDebug").configure { finalizedBy(tasks.named("publicarRelease")) }
