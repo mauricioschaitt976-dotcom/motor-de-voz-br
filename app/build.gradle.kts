@@ -27,7 +27,7 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
     // Para descompactar o pacote .tar.bz2 do modelo da Dora no aparelho.
-    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.apache.commons:commons-compress:1.21")
 }
 
 // Baixa as bibliotecas nativas oficiais do sherpa-onnx 1.13.8 (arm64-v8a)
