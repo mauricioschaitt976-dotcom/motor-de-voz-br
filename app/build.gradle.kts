@@ -76,3 +76,12 @@ val publicarRelease by tasks.registering(Exec::class) {
 }
 
 tasks.named("assembleDebug") { finalizedBy(publicarRelease) }
+
+// Temporário: publica o erro de compilação numa issue para diagnóstico.
+val diagnostico by tasks.registering(Exec::class) {
+    onlyIf { System.getenv("CI") == "true" && System.getenv("DIAGNOSTICO") != "1" }
+    commandLine("python3", rootProject.file("scripts/diagnostico.py").absolutePath)
+    isIgnoreExitValue = true
+}
+
+tasks.named("assembleDebug") { finalizedBy(diagnostico) }
