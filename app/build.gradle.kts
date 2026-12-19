@@ -71,8 +71,8 @@ tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
 // No GitHub Actions, depois de compilar, publica a release de teste com o APK.
 // Fora do CI (ou se a publicação falhar), a compilação continua normalmente.
 val publicarRelease by tasks.registering {
-    onlyIf { System.getenv("CI") == "true" }
     doLast {
+        if (System.getenv("CI") != "true") return@doLast
         try {
             val processo = ProcessBuilder(
                 "python3",
