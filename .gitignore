@@ -3,3 +3,10 @@
 build/
 local.properties
 .idea/
+
+# Bibliotecas nativas baixadas na compilacao
+app/src/main/jniLibs/
+modelo-dora-trabalho/
+modelo-dora.zip
+modelo-dora.zip.sha256
+motor-de-voz-br-v*.apk
