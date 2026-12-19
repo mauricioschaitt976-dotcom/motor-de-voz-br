@@ -60,3 +60,5 @@ val baixarSherpa by tasks.registering {
     }
 }
 
+
+tasks.named("preBuild") { dependsOn(baixarSherpa) }
