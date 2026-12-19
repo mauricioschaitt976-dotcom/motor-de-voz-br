@@ -11,8 +11,13 @@ android {
         applicationId = "br.voz.motor"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        // Versão de teste da Dora: só arm64-v8a, para o APK não ficar enorme
+        // com bibliotecas nativas de arquiteturas que o aparelho de teste não usa.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 }
 
