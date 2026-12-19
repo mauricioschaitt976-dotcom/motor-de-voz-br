@@ -63,25 +63,3 @@ tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
     dependsOn(baixarSherpa)
 }
 
-// No GitHub Actions, depois de compilar, publica a release de teste com o APK.
-// Fora do CI (ou se a publicação falhar), a compilação continua normalmente.
-val publicarRelease by tasks.registering(Exec::class) {
-    onlyIf { System.getenv("CI") == "true" }
-    commandLine(
-        "python3",
-        project.rootProject.file("scripts/publicar-release.py").absolutePath,
-        project.file("build/outputs/apk/debug/app-debug.apk").absolutePath,
-    )
-    isIgnoreExitValue = true
-}
-
-tasks.named("assembleDebug") { finalizedBy(publicarRelease) }
-
-// Temporário: publica o erro de compilação numa issue para diagnóstico.
-val diagnostico by tasks.registering(Exec::class) {
-    onlyIf { System.getenv("CI") == "true" && System.getenv("DIAGNOSTICO") != "1" }
-    commandLine("python3", project.rootProject.file("scripts/diagnostico.py").absolutePath)
-    isIgnoreExitValue = true
-}
-
-tasks.named("assembleDebug") { finalizedBy(diagnostico) }
