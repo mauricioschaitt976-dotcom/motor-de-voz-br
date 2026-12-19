@@ -59,6 +59,9 @@ val baixarSherpa by tasks.registering {
 }
 
 tasks.named("preBuild") { dependsOn(baixarSherpa) }
+tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
+    dependsOn(baixarSherpa)
+}
 
 // No GitHub Actions, depois de compilar, publica a release de teste com o APK.
 // Fora do CI (ou se a publicação falhar), a compilação continua normalmente.
