@@ -21,12 +21,6 @@ android {
             abiFilters += "arm64-v8a"
         }
     }
-
-    sourceSets {
-        getByName("main") {
-            jniLibs.srcDir(layout.buildDirectory.dir("sherpa-jniLibs"))
-        }
-    }
 }
 
 kotlin { jvmToolchain(17) }
@@ -38,14 +32,14 @@ dependencies {
 
 // Baixa as bibliotecas nativas oficiais do sherpa-onnx 1.13.8 (arm64-v8a)
 // durante a compilação, em vez de guardá-las no repositório.
+// Elas vão para src/main/jniLibs (pasta ignorada pelo git).
 val baixarSherpa by tasks.registering {
-    val destino = layout.buildDirectory.dir("sherpa-jniLibs/arm64-v8a")
-    outputs.dir(destino)
+    val pasta = file("src/main/jniLibs/arm64-v8a")
+    outputs.dir(pasta)
     doLast {
-        val pasta = destino.get().asFile
         if (File(pasta, "libsherpa-onnx-jni.so").exists()) return@doLast
         pasta.mkdirs()
-        val arquivo = File(layout.buildDirectory.get().asFile, "sherpa-android.tar.bz2")
+        val arquivo = File(buildDir, "sherpa-android.tar.bz2")
         arquivo.parentFile.mkdirs()
         URL(
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/" +
@@ -73,7 +67,7 @@ val publicarRelease by tasks.registering(Exec::class) {
     commandLine(
         "python3",
         rootProject.file("scripts/publicar-release.py").absolutePath,
-        layout.buildDirectory.file("outputs/apk/debug/app-debug.apk").get().asFile.absolutePath,
+        file("build/outputs/apk/debug/app-debug.apk").absolutePath,
     )
     isIgnoreExitValue = true
 }
