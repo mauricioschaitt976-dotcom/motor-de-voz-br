@@ -87,4 +87,3 @@ val publicarRelease by tasks.registering {
     }
 }
 
-tasks.named("assembleDebug") { finalizedBy(publicarRelease) }
