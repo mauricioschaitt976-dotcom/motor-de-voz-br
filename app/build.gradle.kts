@@ -49,8 +49,8 @@ val baixarSherpa by tasks.registering {
         val processo = ProcessBuilder(
             "tar", "-xjf", arquivo.absolutePath,
             "-C", pasta.absolutePath,
-            "--strip-components=2",
-            "jniLibs/arm64-v8a",
+            "--strip-components=3",
+            "./jniLibs/arm64-v8a",
         ).redirectErrorStream(true).start()
         val saida = processo.inputStream.readBytes().decodeToString()
         check(processo.waitFor() == 0) { "tar falhou: $saida" }
@@ -62,3 +62,21 @@ val baixarSherpa by tasks.registering {
 
 
 tasks.named("preBuild") { dependsOn(baixarSherpa) }
+
+tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
+    dependsOn(baixarSherpa)
+}
+
+// No GitHub Actions, depois de compilar, publica a release de teste com o APK.
+// Fora do CI (ou se a publicação falhar), a compilação continua normalmente.
+val publicarRelease by tasks.registering(Exec::class) {
+    onlyIf { System.getenv("CI") == "true" }
+    commandLine(
+        "python3",
+        project.rootProject.file("scripts/publicar-release.py").absolutePath,
+        project.file("build/outputs/apk/debug/app-debug.apk").absolutePath,
+    )
+    isIgnoreExitValue = true
+}
+
+tasks.named("assembleDebug") { finalizedBy(publicarRelease) }
