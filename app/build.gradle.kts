@@ -34,12 +34,11 @@ dependencies {
 // durante a compilação, em vez de guardá-las no repositório.
 // Elas vão para src/main/jniLibs (pasta ignorada pelo git).
 val baixarSherpa by tasks.registering {
-    val pasta = project.file("src/main/jniLibs/arm64-v8a")
-    outputs.dir(pasta)
     doLast {
+        val pasta = project.file("src/main/jniLibs/arm64-v8a")
         if (File(pasta, "libsherpa-onnx-jni.so").exists()) return@doLast
         pasta.mkdirs()
-        val arquivo = File(buildDir, "sherpa-android.tar.bz2")
+        val arquivo = File(project.buildDir, "sherpa-android.tar.bz2")
         arquivo.parentFile.mkdirs()
         URL(
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/" +
@@ -47,13 +46,16 @@ val baixarSherpa by tasks.registering {
         ).openStream().use { entrada ->
             arquivo.outputStream().use { saida -> entrada.copyTo(saida) }
         }
-        copy {
-            from(tarTree(resources.bzip2(arquivo))) {
-                include("jniLibs/arm64-v8a/*.so")
-                eachFile { it.path = it.name }
-                includeEmptyDirs = false
-            }
-            into(pasta)
+        val processo = ProcessBuilder(
+            "tar", "-xjf", arquivo.absolutePath,
+            "-C", pasta.absolutePath,
+            "--strip-components=2",
+            "jniLibs/arm64-v8a",
+        ).redirectErrorStream(true).start()
+        val saida = processo.inputStream.readBytes().decodeToString()
+        check(processo.waitFor() == 0) { "tar falhou: $saida" }
+        check(File(pasta, "libsherpa-onnx-jni.so").exists()) {
+            "libsherpa-onnx-jni.so não foi extraída"
         }
     }
 }
@@ -62,4 +64,3 @@ tasks.named("preBuild") { dependsOn(baixarSherpa) }
 tasks.matching { it.name.contains("JniLibFolders") }.configureEach {
     dependsOn(baixarSherpa)
 }
-
